@@ -10,7 +10,10 @@ import (
 
 func TestHealthEndpoint(t *testing.T) {
 	gin.SetMode(gin.TestMode)
-	router := NewRouter()
+	router, err := NewRouter()
+	if err != nil {
+		t.Fatalf("NewRouter returned an error: %v", err)
+	}
 
 	req := httptest.NewRequest(http.MethodGet, "/health", nil)
 	rec := httptest.NewRecorder()
