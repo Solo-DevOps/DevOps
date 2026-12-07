@@ -11,3 +11,6 @@ The project starts from the legacy `¿Who Knows?` search engine (Python 2.7 / Fl
 | `src/` | The legacy application (backend, templates, static files, database schema) |
 | `backend/` | The new backend written in Go with Gin (work in progress) |
 | `.github/workflows/` | CI pipelines (GitHub Actions) |
+| `docs/` | Project documentation, including the backlog overview |
+| `scripts/` | Helper scripts (e.g. creating the backlog issues) |
+| `.github/workflows/` | GitHub Actions workflows |

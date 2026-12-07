@@ -1,0 +1,67 @@
+digraph BuildTest {
+  label = "WhoKnows legacy system - installation, build and test dependencies";
+  labelloc = t;
+  fontsize = 18;
+  rankdir = LR;
+  nodesep = 0.3;
+  ranksep = 0.8;
+  node [fontname = "Helvetica", fontsize = 11];
+  edge [color = "#555555"];
+
+  subgraph cluster_app {
+    label = "Application";
+    style = filled; color = lightgrey;
+    node [style = filled, color = white];
+    Server [label = "Server\n(app.py)"];
+    requirements [label = "requirements.txt"];
+
+    subgraph cluster_scripts {
+      label = "Scripts"; style = filled; color = orange;
+      Makefile [label = "Makefile"];
+      app_test [label = "app_tests.py"];
+    }
+  }
+
+  subgraph cluster_extlibs {
+    label = "External Libs"; color = blue;
+    node [style = filled];
+    Flask      [label = "Flask 0.5"];
+    Werkzeug   [label = "Werkzeug 0.6.1"];
+    Jinja2     [label = "Jinja2 2.4"];
+    Setuptools [label = "setuptools"];
+  }
+
+  subgraph cluster_runtime {
+    label = "Runtime/Environment"; color = blue;
+    node [style = filled];
+    Make [label = "make"];
+    pip;
+    subgraph cluster_python {
+      label = "Python 2.7"; color = "#3572A5";
+      Python [label = "Python 2.7\ninterpreter"];
+      subgraph cluster_stdlib {
+        label = "Standard Library"; style = dashed;
+        unittest; tempfile;
+      }
+    }
+  }
+
+  // Installation
+  requirements -> Flask;
+  requirements -> Werkzeug;
+  requirements -> Jinja2;
+  requirements -> Setuptools;
+  requirements -> pip;
+  pip -> Python;
+
+  // Make targets (init, run, test)
+  Makefile -> Make;
+  Makefile -> Python;
+  Makefile -> Server;
+  Makefile -> app_test;
+
+  // Tests
+  app_test -> Server;
+  app_test -> unittest;
+  app_test -> tempfile;
+}

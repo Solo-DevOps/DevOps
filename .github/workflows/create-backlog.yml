@@ -1,0 +1,21 @@
+name: Create backlog issues
+
+# Run manually from the Actions tab: "Create backlog issues" -> "Run workflow".
+# Creates the labels, milestones and backlog issues defined in scripts/create_issues.sh.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  create-backlog:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Create labels, milestones and issues
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: ./scripts/create_issues.sh "${{ github.repository }}"
