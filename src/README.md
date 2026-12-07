@@ -1,21 +1,17 @@
 # ¿Who Knows? - Flask application
 
-A search engine from 2009 built with the latest technology! Python 2.7 and Flask 0.5. 
+A search engine from 2009, originally built with Python 2.7 and Flask 0.5. It has been upgraded to run on Python 3 and Flask 3.
 
 **Note**: This application is intentionally full of problems and vulnerabilities. Do not run it in a production environment. 
 
 ## Installation
 
-The dependencies can be installed like this:
+Create a virtual environment and install the dependencies:
 
 ```bash
-pip install -r requirements.txt
-```
-
-But the dependencies are old versions from 2009. An upgrade is recommended:
-
-```bash
-pip install -r requirements.txt --upgrade
+python3 -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r backend/requirements.txt
 ```
 
 To initialize a new database:
@@ -37,7 +33,7 @@ $ make run
 Or:
 
 ```bash
-$ python2 app.py
+$ python3 backend/app.py
 ```
 
 ## Test the application
@@ -51,5 +47,5 @@ $ make test
 Or:
 
 ```bash
-$ python2 ./app_tests.py
+$ PYTHONPATH=backend python3 ./backend/app_tests.py
 ```
