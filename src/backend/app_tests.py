@@ -1,3 +1,4 @@
+import os
 import unittest
 import tempfile
 import app
@@ -15,7 +16,7 @@ class WhoKnowsTestCase(unittest.TestCase):
     def tearDown(self):
         """Clean up after each test. Delete the database file."""
         self.db.close()
-        self.db.unlink(self.db.name)
+        os.unlink(self.db.name)
 
     # helper functions
 
