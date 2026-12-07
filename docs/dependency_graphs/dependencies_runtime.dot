@@ -1,0 +1,95 @@
+digraph Runtime {
+  label = "WhoKnows legacy system - runtime dependencies";
+  labelloc = t;
+  fontsize = 18;
+  rankdir = TB;
+  compound = true;
+  nodesep = 0.3;
+  ranksep = 0.8;
+  node [fontname = "Helvetica", fontsize = 11];
+  edge [color = "#555555"];
+
+  Browser [shape = box3d];
+
+  subgraph cluster_app {
+    label = "Application";
+    style = filled; color = lightgrey;
+    node [style = filled, color = white];
+    Server [label = "Server\n(app.py)"];
+    schema_sql [label = "schema.sql"];
+
+    subgraph cluster_templates {
+      label = "Templates"; style = filled; color = lightblue;
+      about    [label = "about.html"];
+      login    [label = "login.html"];
+      register [label = "register.html"];
+      search   [label = "search.html"];
+      layout   [label = "layout.html"];
+    }
+
+    subgraph cluster_static {
+      label = "Static"; style = filled; color = lightgreen;
+      monkgroup [label = "monkgroup.png"];
+      style_css [label = "style.css"];
+    }
+
+    subgraph cluster_scripts {
+      label = "Scripts"; style = filled; color = orange;
+      run_forever [label = "run_forever.sh"];
+    }
+  }
+
+  subgraph cluster_extlibs {
+    label = "External Libs"; color = blue;
+    node [style = filled];
+    Flask    [label = "Flask 0.5"];
+    Werkzeug [label = "Werkzeug 0.6.1"];
+    Jinja2   [label = "Jinja2 2.4"];
+  }
+
+  subgraph cluster_data {
+    label = "Data"; color = blue;
+    whoknows_db [label = "whoknows.db\n(/tmp)", shape = cylinder, style = filled];
+  }
+
+  subgraph cluster_runtime {
+    label = "Runtime/Environment"; color = blue;
+    node [style = filled];
+    Bash [label = "bash"];
+    subgraph cluster_python {
+      label = "Python 2.7"; color = "#3572A5";
+      Python [label = "Python 2.7\ninterpreter"];
+      subgraph cluster_stdlib {
+        label = "Standard Library"; style = dashed;
+        os; sys; sqlite3; hashlib;
+      }
+    }
+  }
+
+  // Entry points
+  Browser -> Server [label = "HTTP :8080"];
+  run_forever -> Server;
+  run_forever -> Bash;
+  run_forever -> Python;
+
+  // Templates and static files
+  Server -> about; Server -> login; Server -> register; Server -> search;
+  about -> layout; login -> layout; register -> layout; search -> layout;
+  about -> monkgroup;
+  layout -> style_css;
+  layout -> Jinja2;
+
+  // Libraries
+  Server -> Flask;
+  Flask -> Werkzeug;
+  Flask -> Jinja2;
+  Server -> os; Server -> sys; Server -> hashlib; Server -> sqlite3;
+
+  // Data
+  sqlite3 -> whoknows_db;
+  whoknows_db -> schema_sql;
+
+  // Everything runs on Python
+  Server -> Python;
+  Flask -> Python; Werkzeug -> Python; Jinja2 -> Python;
+}
