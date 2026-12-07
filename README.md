@@ -1,0 +1,11 @@
+# ¿Who Knows?
+
+Solo DevOps project for the EK DAT DevOps course (autumn 2026).
+
+The project starts from the legacy `¿Who Knows?` search engine (Python 2.7 / Flask 0.5, 2009) and modernises it step by step with DevOps practices: version control, CI/CD, containerisation, deployment, testing and monitoring.
+
+## Repository structure
+
+| Path | Contents |
+|---|---|
+| `src/` | The legacy application (backend, templates, static files, database schema) |
