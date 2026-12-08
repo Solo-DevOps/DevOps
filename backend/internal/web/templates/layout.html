@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{with .Title}}{{.}} - {{end}}¿Who Knows?</title>
   <link rel="stylesheet" type="text/css" href="/static/style.css">
+  <script src="/static/forms.js" defer></script>
 </head>
 <body>
 <div class="page">
@@ -12,7 +13,7 @@
     <nav>
       <h1><a id="nav-logo" href="/">¿Who Knows?</a></h1>
       {{if .User}}
-      <a id="nav-logout" href="/api/logout">Log out [{{.User.Username}}]</a>
+      <a id="nav-logout" href="/api/logout" data-api-link data-success-redirect="/">Log out [{{.User.Username}}]</a>
       {{else}}
       <a id="nav-login" href="/login">Log in</a>
       <a id="nav-register" href="/register">Register</a>

@@ -12,6 +12,7 @@ import (
 	"github.com/gin-gonic/gin"
 
 	"github.com/Solo-DevOps/DevOps/backend/internal/pages"
+	"github.com/Solo-DevOps/DevOps/backend/internal/session"
 )
 
 // fakeSearcher returns fixed results and records the last call.
@@ -41,11 +42,23 @@ func newTestRouter(t *testing.T, searcher Searcher) *gin.Engine {
 func newTestRouterWithDeps(t *testing.T, deps Deps) *gin.Engine {
 	t.Helper()
 	gin.SetMode(gin.TestMode)
+	if deps.Sessions == nil {
+		deps.Sessions = newTestSessions(t)
+	}
 	router, err := NewRouter(deps)
 	if err != nil {
 		t.Fatalf("NewRouter returned an error: %v", err)
 	}
 	return router
+}
+
+func newTestSessions(t *testing.T) *session.Manager {
+	t.Helper()
+	sessions, err := session.NewManager("test-secret-that-is-long-enough-123")
+	if err != nil {
+		t.Fatal(err)
+	}
+	return sessions
 }
 
 func get(router *gin.Engine, target string) *httptest.ResponseRecorder {

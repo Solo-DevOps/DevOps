@@ -13,9 +13,12 @@ import (
 	"github.com/Solo-DevOps/DevOps/backend/internal/users"
 )
 
-// UserCreator registers new users. Implemented by users.Store.
-type UserCreator interface {
+// UserStore registers, authenticates and looks up users. Implemented by
+// users.Store.
+type UserStore interface {
 	Create(ctx context.Context, username, email, password string) error
+	Authenticate(ctx context.Context, username, password string) (users.User, error)
+	ByID(ctx context.Context, id int64) (users.User, error)
 }
 
 // AuthResponse is the body of the auth endpoints (AuthResponse in the OpenAPI spec).
@@ -43,8 +46,21 @@ type HTTPValidationError struct {
 // @Produce html
 // @Success 200 {string} string "Successful Response"
 // @Router /register [get]
-func registerPage(c *gin.Context) {
-	c.HTML(http.StatusOK, "register.html", gin.H{"Title": "Sign Up"})
+func (h handlers) registerPage(c *gin.Context) {
+	if _, loggedIn := currentUser(c); loggedIn {
+		c.Redirect(http.StatusSeeOther, "/")
+		return
+	}
+	h.render(c, "register.html", gin.H{"Title": "Sign Up"})
+}
+
+// loginPage renders the login page (GET /login).
+func (h handlers) loginPage(c *gin.Context) {
+	if _, loggedIn := currentUser(c); loggedIn {
+		c.Redirect(http.StatusSeeOther, "/")
+		return
+	}
+	h.render(c, "login.html", gin.H{"Title": "Sign In"})
 }
 
 // apiRegister handles POST /api/register.
@@ -94,8 +110,43 @@ func (h handlers) apiRegister(c *gin.Context) {
 		log.Printf("register: %v", err)
 		respondAuth(c, http.StatusInternalServerError, "something went wrong, please try again")
 	default:
-		respondAuth(c, http.StatusOK, "you were successfully registered and can login now")
+		message := "you were successfully registered and can login now"
+		h.sessions.SetFlash(c.Writer, c.Request, capitalize(message))
+		respondAuth(c, http.StatusOK, message)
 	}
+}
+
+// apiLogin handles POST /api/login.
+//
+//   - 200: the user is logged in and gets a session cookie
+//   - 422: a required field is missing (HTTPValidationError)
+//   - 401: the username or password is wrong
+func (h handlers) apiLogin(c *gin.Context) {
+	if missing := missingFormFields(c, "username", "password"); len(missing) > 0 {
+		c.JSON(http.StatusUnprocessableEntity, HTTPValidationError{Detail: missing})
+		return
+	}
+
+	user, err := h.users.Authenticate(c.Request.Context(), c.PostForm("username"), c.PostForm("password"))
+	switch {
+	case errors.Is(err, users.ErrInvalidCredentials):
+		respondAuth(c, http.StatusUnauthorized, err.Error())
+	case err != nil:
+		log.Printf("login: %v", err)
+		respondAuth(c, http.StatusInternalServerError, "something went wrong, please try again")
+	default:
+		h.sessions.Login(c.Writer, c.Request, user.ID)
+		h.sessions.SetFlash(c.Writer, c.Request, "You were logged in")
+		respondAuth(c, http.StatusOK, "you were logged in")
+	}
+}
+
+// apiLogout handles GET /api/logout. It always succeeds, also when nobody
+// was logged in.
+func (h handlers) apiLogout(c *gin.Context) {
+	h.sessions.Logout(c.Writer, c.Request)
+	h.sessions.SetFlash(c.Writer, c.Request, "You were logged out")
+	respondAuth(c, http.StatusOK, "you were logged out")
 }
 
 // missingFormFields returns an error entry for every required field that is

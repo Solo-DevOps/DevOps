@@ -1,6 +1,10 @@
-// Submits forms marked with data-json-form to the JSON API without a page
-// reload. On success the browser goes to data-success-redirect; on failure
-// the message from the API is shown in #form-error.
+// Talks to the JSON API without leaving the page:
+//  - forms marked with data-json-form are submitted with fetch. On success the
+//    browser goes to data-success-redirect; on failure the message from the
+//    API is shown in #form-error.
+//  - links marked with data-api-link (e.g. log out) call the API and then go
+//    to data-success-redirect.
+// Without JavaScript the forms and links still reach the API directly.
 document.querySelectorAll("form[data-json-form]").forEach((form) => {
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -30,5 +34,19 @@ document.querySelectorAll("form[data-json-form]").forEach((form) => {
     const message = body.message || (body.detail && body.detail.map((d) => d.msg).join(", "));
     errorBox.textContent = message || "Something went wrong.";
     errorBox.hidden = false;
+  });
+});
+
+document.querySelectorAll("a[data-api-link]").forEach((link) => {
+  link.addEventListener("click", async (event) => {
+    event.preventDefault();
+    try {
+      await fetch(link.href, { headers: { Accept: "application/json" } });
+    } catch {
+      // Fall back to a normal navigation, which still calls the API.
+      window.location.href = link.href;
+      return;
+    }
+    window.location.href = link.dataset.successRedirect || "/";
   });
 });

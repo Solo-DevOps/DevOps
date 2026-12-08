@@ -1,0 +1,13 @@
+{{define "body"}}
+<h2>Log In</h2>
+<div class="error" id="form-error" role="alert" hidden></div>
+<form action="/api/login" method="post" data-json-form data-success-redirect="/">
+  <dl>
+    <dt><label for="username">Username:</label></dt>
+    <dd><input type="text" id="username" name="username" size="30" autocomplete="username" required></dd>
+    <dt><label for="password">Password:</label></dt>
+    <dd><input type="password" id="password" name="password" size="30" autocomplete="current-password" required></dd>
+  </dl>
+  <div class="actions"><button type="submit" id="login-button">Log In</button></div>
+</form>
+{{end}}
