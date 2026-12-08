@@ -23,12 +23,13 @@ type Deps struct {
 	Searcher Searcher
 	Users    UserStore
 	Sessions *session.Manager
+	Weather  WeatherProvider
 }
 
 // NewRouter creates the Gin engine with all routes registered.
 func NewRouter(deps Deps) (*gin.Engine, error) {
-	if deps.Searcher == nil || deps.Users == nil || deps.Sessions == nil {
-		return nil, errors.New("server: Searcher, Users and Sessions are required")
+	if deps.Searcher == nil || deps.Users == nil || deps.Sessions == nil || deps.Weather == nil {
+		return nil, errors.New("server: Searcher, Users, Sessions and Weather are required")
 	}
 
 	router := gin.New()
@@ -52,7 +53,7 @@ func NewRouter(deps Deps) (*gin.Engine, error) {
 	}
 	router.StaticFS("/static", http.FS(static))
 
-	h := handlers{searcher: deps.Searcher, users: deps.Users, sessions: deps.Sessions}
+	h := handlers{searcher: deps.Searcher, users: deps.Users, sessions: deps.Sessions, weather: deps.Weather}
 
 	router.GET("/health", healthHandler)
 
@@ -63,12 +64,14 @@ func NewRouter(deps Deps) (*gin.Engine, error) {
 	app.GET("/about", h.aboutPage)
 	app.GET("/register", h.registerPage)
 	app.GET("/login", h.loginPage)
+	app.GET("/weather", h.weatherPage)
 
 	api := app.Group("/api")
 	api.GET("/search", h.apiSearch)
 	api.POST("/register", h.apiRegister)
 	api.POST("/login", h.apiLogin)
 	api.GET("/logout", h.apiLogout)
+	api.GET("/weather", h.apiWeather)
 
 	return router, nil
 }

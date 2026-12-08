@@ -41,6 +41,10 @@ definitions:
           $ref: '#/definitions/pages.Page'
         type: array
     type: object
+  server.StandardResponse:
+    properties:
+      data: {}
+    type: object
   server.ValidationError:
     properties:
       loc:
@@ -220,6 +224,23 @@ paths:
       summary: Search
       tags:
       - search
+  /api/weather:
+    get:
+      operationId: weather_api_weather_get
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Successful Response
+          schema:
+            $ref: '#/definitions/server.StandardResponse'
+        "503":
+          description: Weather service unavailable
+          schema:
+            $ref: '#/definitions/server.RequestValidationError'
+      summary: Weather
+      tags:
+      - weather
   /health:
     get:
       produces:
@@ -260,4 +281,15 @@ paths:
           schema:
             type: string
       summary: Serve Register Page
+  /weather:
+    get:
+      operationId: serve_weather_page_weather_get
+      produces:
+      - text/html
+      responses:
+        "200":
+          description: Successful Response
+          schema:
+            type: string
+      summary: Serve Weather Page
 swagger: "2.0"

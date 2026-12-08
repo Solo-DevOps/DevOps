@@ -95,3 +95,21 @@ img.team-photo {
     max-width: 100%;
     object-fit: contain;
 }
+
+table.weather {
+  border-collapse: collapse;
+  margin: 1em 0;
+}
+
+table.weather caption {
+  text-align: left;
+  font-weight: bold;
+  margin-bottom: 0.5em;
+}
+
+table.weather th,
+table.weather td {
+  padding: 0.3em 0.8em;
+  border-bottom: 1px solid #ddd;
+  text-align: left;
+}

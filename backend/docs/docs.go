@@ -259,6 +259,32 @@ const docTemplate = `{
                 }
             }
         },
+        "/api/weather": {
+            "get": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "weather"
+                ],
+                "summary": "Weather",
+                "operationId": "weather_api_weather_get",
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "schema": {
+                            "$ref": "#/definitions/server.StandardResponse"
+                        }
+                    },
+                    "503": {
+                        "description": "Weather service unavailable",
+                        "schema": {
+                            "$ref": "#/definitions/server.RequestValidationError"
+                        }
+                    }
+                }
+            }
+        },
         "/health": {
             "get": {
                 "produces": [
@@ -311,6 +337,23 @@ const docTemplate = `{
                 ],
                 "summary": "Serve Register Page",
                 "operationId": "serve_register_page_register_get",
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/weather": {
+            "get": {
+                "produces": [
+                    "text/html"
+                ],
+                "summary": "Serve Weather Page",
+                "operationId": "serve_weather_page_weather_get",
                 "responses": {
                     "200": {
                         "description": "Successful Response",
@@ -385,6 +428,12 @@ const docTemplate = `{
                         "$ref": "#/definitions/pages.Page"
                     }
                 }
+            }
+        },
+        "server.StandardResponse": {
+            "type": "object",
+            "properties": {
+                "data": {}
             }
         },
         "server.ValidationError": {

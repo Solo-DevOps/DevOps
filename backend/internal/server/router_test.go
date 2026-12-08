@@ -45,6 +45,9 @@ func newTestRouterWithDeps(t *testing.T, deps Deps) *gin.Engine {
 	if deps.Sessions == nil {
 		deps.Sessions = newTestSessions(t)
 	}
+	if deps.Weather == nil {
+		deps.Weather = &fakeWeather{forecast: sampleForecast()}
+	}
 	router, err := NewRouter(deps)
 	if err != nil {
 		t.Fatalf("NewRouter returned an error: %v", err)

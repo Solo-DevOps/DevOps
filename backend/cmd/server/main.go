@@ -5,6 +5,7 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"time"
 
 	"github.com/gin-gonic/gin"
 
@@ -14,7 +15,13 @@ import (
 	"github.com/Solo-DevOps/DevOps/backend/internal/server"
 	"github.com/Solo-DevOps/DevOps/backend/internal/session"
 	"github.com/Solo-DevOps/DevOps/backend/internal/users"
+	"github.com/Solo-DevOps/DevOps/backend/internal/weather"
 )
+
+// weatherCacheTTL is how long a forecast is reused before the weather API is
+// called again. Forecasts change slowly, and it keeps the number of API calls
+// fixed no matter how many users visit the weather page.
+const weatherCacheTTL = 15 * time.Minute
 
 // @title        ¿Who Knows? API
 // @version      1.0
@@ -51,6 +58,11 @@ func main() {
 		Searcher: pages.NewStore(db),
 		Users:    users.NewStore(db),
 		Sessions: sessions,
+		Weather: weather.NewClient(cfg.WeatherAPIURL, weather.Location{
+			Name:      cfg.WeatherLocation,
+			Latitude:  cfg.WeatherLatitude,
+			Longitude: cfg.WeatherLongitude,
+		}, weatherCacheTTL),
 	})
 	if err != nil {
 		log.Fatalf("could not create router: %v", err)

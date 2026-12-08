@@ -5,6 +5,7 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"errors"
+	"fmt"
 	"os"
 	"strconv"
 )
@@ -14,6 +15,11 @@ const (
 	defaultDatabasePath = "whoknows.db"
 	defaultGinMode      = "debug"
 	minSecretKeyLength  = 32
+
+	defaultWeatherAPIURL    = "https://api.open-meteo.com"
+	defaultWeatherLocation  = "Copenhagen"
+	defaultWeatherLatitude  = 55.6761
+	defaultWeatherLongitude = 12.5683
 )
 
 // Config holds all settings the backend needs to run.
@@ -25,6 +31,12 @@ type Config struct {
 	// SecretKeyGenerated is true when no SECRET_KEY was set and a random one
 	// was generated. Sessions then do not survive a restart.
 	SecretKeyGenerated bool
+
+	// Weather forecast settings (Open-Meteo needs no API key).
+	WeatherAPIURL    string
+	WeatherLocation  string
+	WeatherLatitude  float64
+	WeatherLongitude float64
 }
 
 // Load reads the configuration from environment variables and validates it.
@@ -35,6 +47,11 @@ func Load() (Config, error) {
 		DatabasePath: getEnv("DATABASE_PATH", defaultDatabasePath),
 		SecretKey:    os.Getenv("SECRET_KEY"),
 		GinMode:      getEnv("GIN_MODE", defaultGinMode),
+
+		WeatherAPIURL:    getEnv("WEATHER_API_URL", defaultWeatherAPIURL),
+		WeatherLocation:  getEnv("WEATHER_LOCATION", defaultWeatherLocation),
+		WeatherLatitude:  defaultWeatherLatitude,
+		WeatherLongitude: defaultWeatherLongitude,
 	}
 
 	if value := os.Getenv("PORT"); value != "" {
@@ -49,6 +66,14 @@ func Load() (Config, error) {
 	case "debug", "release", "test":
 	default:
 		return Config{}, errors.New("GIN_MODE must be debug, release or test")
+	}
+
+	var err error
+	if cfg.WeatherLatitude, err = getCoordinate("WEATHER_LATITUDE", defaultWeatherLatitude, 90); err != nil {
+		return Config{}, err
+	}
+	if cfg.WeatherLongitude, err = getCoordinate("WEATHER_LONGITUDE", defaultWeatherLongitude, 180); err != nil {
+		return Config{}, err
 	}
 
 	if err := cfg.ensureSecretKey(); err != nil {
@@ -85,4 +110,17 @@ func getEnv(key, fallback string) string {
 		return value
 	}
 	return fallback
+}
+
+// getCoordinate reads a latitude or longitude between -limit and limit.
+func getCoordinate(key string, fallback, limit float64) (float64, error) {
+	value := os.Getenv(key)
+	if value == "" {
+		return fallback, nil
+	}
+	coordinate, err := strconv.ParseFloat(value, 64)
+	if err != nil || coordinate < -limit || coordinate > limit {
+		return 0, fmt.Errorf("%s must be a number between %g and %g", key, -limit, limit)
+	}
+	return coordinate, nil
 }

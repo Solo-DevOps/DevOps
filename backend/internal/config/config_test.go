@@ -9,7 +9,10 @@ import (
 // clearEnv unsets the variables Load reads, restoring them after the test.
 func clearEnv(t *testing.T) {
 	t.Helper()
-	for _, key := range []string{"PORT", "DATABASE_PATH", "SECRET_KEY", "GIN_MODE"} {
+	for _, key := range []string{
+		"PORT", "DATABASE_PATH", "SECRET_KEY", "GIN_MODE",
+		"WEATHER_API_URL", "WEATHER_LOCATION", "WEATHER_LATITUDE", "WEATHER_LONGITUDE",
+	} {
 		t.Setenv(key, "")
 		if err := os.Unsetenv(key); err != nil {
 			t.Fatal(err)
@@ -35,6 +38,27 @@ func TestLoadDefaults(t *testing.T) {
 	}
 	if !cfg.SecretKeyGenerated || len(cfg.SecretKey) == 0 {
 		t.Error("expected a generated secret key in debug mode")
+	}
+	if cfg.WeatherAPIURL != defaultWeatherAPIURL || cfg.WeatherLocation != defaultWeatherLocation ||
+		cfg.WeatherLatitude != defaultWeatherLatitude || cfg.WeatherLongitude != defaultWeatherLongitude {
+		t.Errorf("unexpected weather defaults: %+v", cfg)
+	}
+}
+
+func TestLoadWeatherFromEnvironment(t *testing.T) {
+	clearEnv(t)
+	t.Setenv("WEATHER_API_URL", "http://localhost:9999")
+	t.Setenv("WEATHER_LOCATION", "Aarhus")
+	t.Setenv("WEATHER_LATITUDE", "56.1567")
+	t.Setenv("WEATHER_LONGITUDE", "10.2108")
+
+	cfg, err := Load()
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if cfg.WeatherAPIURL != "http://localhost:9999" || cfg.WeatherLocation != "Aarhus" ||
+		cfg.WeatherLatitude != 56.1567 || cfg.WeatherLongitude != 10.2108 {
+		t.Errorf("unexpected weather config: %+v", cfg)
 	}
 }
 
@@ -64,6 +88,9 @@ func TestLoadRejectsInvalidValues(t *testing.T) {
 		"unknown gin mode":          {"GIN_MODE": "production"},
 		"release without secret":    {"GIN_MODE": "release"},
 		"release with short secret": {"GIN_MODE": "release", "SECRET_KEY": "short"},
+		"latitude not a number":     {"WEATHER_LATITUDE": "north"},
+		"latitude out of range":     {"WEATHER_LATITUDE": "91"},
+		"longitude out of range":    {"WEATHER_LONGITUDE": "-181"},
 	}
 	for name, env := range tests {
 		t.Run(name, func(t *testing.T) {
