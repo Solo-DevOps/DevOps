@@ -20,12 +20,6 @@ import (
 //go:embed testdata/openapi.json
 var providedSpec []byte
 
-// notYetImplemented lists routes the course says can wait (see issue #26).
-var notYetImplemented = map[string]bool{
-	"GET /weather":     true,
-	"GET /api/weather": true,
-}
-
 type openAPISpec struct {
 	Paths      map[string]map[string]operation `json:"paths"`
 	Components struct {
@@ -174,10 +168,6 @@ func TestRoutesMatchProvidedOpenAPISpec(t *testing.T) {
 		for method, op := range spec.Paths[path] {
 			name := strings.ToUpper(method) + " " + path
 			t.Run(name, func(t *testing.T) {
-				if notYetImplemented[name] {
-					t.Skip("not implemented yet, see issue #26")
-				}
-
 				rec := httptest.NewRecorder()
 				contractRouter(t).ServeHTTP(rec, spec.buildRequest(t, method, path, op, true))
 				if rec.Code != http.StatusOK {

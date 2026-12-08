@@ -1,0 +1,30 @@
+{{define "body"}}
+<h2>Weather</h2>
+{{with .Forecast}}
+<section id="weather-current">
+  <h3>Now in {{.Location}}</h3>
+  <p>{{.Current.Description}}, {{printf "%.1f" .Current.Temperature}} °C, wind {{printf "%.0f" .Current.WindSpeed}} km/h</p>
+</section>
+
+<table id="weather-forecast" class="weather">
+  <caption>Forecast</caption>
+  <thead>
+    <tr><th scope="col">Date</th><th scope="col">Weather</th><th scope="col">Min</th><th scope="col">Max</th><th scope="col">Rain</th></tr>
+  </thead>
+  <tbody>
+    {{range .Days}}
+    <tr>
+      <td>{{.Date}}</td>
+      <td>{{.Description}}</td>
+      <td>{{printf "%.1f" .TemperatureMin}} °C</td>
+      <td>{{printf "%.1f" .TemperatureMax}} °C</td>
+      <td>{{printf "%.1f" .Precipitation}} mm</td>
+    </tr>
+    {{end}}
+  </tbody>
+</table>
+<p class="weather-source"><small>Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a></small></p>
+{{else}}
+<div class="error" id="weather-error" role="alert">The weather forecast is unavailable right now. Please try again later.</div>
+{{end}}
+{{end}}

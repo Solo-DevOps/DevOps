@@ -15,6 +15,7 @@ type handlers struct {
 	searcher Searcher
 	users    UserStore
 	sessions *session.Manager
+	weather  WeatherProvider
 }
 
 // SearchResponse is the body of GET /api/search.
