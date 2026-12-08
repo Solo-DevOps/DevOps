@@ -55,3 +55,62 @@ jobs:
 
       - name: Build
         run: go build -o bin/server ./cmd/server
+
+  docker:
+    name: Docker image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      # The decoy .env and database files check that .dockerignore keeps local
+      # secrets and data out of the image.
+      - name: Build the image
+        run: |
+          echo "SECRET_KEY=decoy-secret-that-must-not-be-in-the-image" > .env
+          touch whoknows.db
+          docker build -t whoknows-backend:ci .
+
+      - name: Image size
+        run: docker image ls whoknows-backend:ci --format '{{.Size}}'
+
+      - name: No database or .env file in the image
+        run: |
+          docker create --name inspect whoknows-backend:ci
+          files="$(docker export inspect | tar -t)"
+          docker rm inspect
+          if echo "$files" | grep -E '(\.db|\.sqlite3?|\.env)$'; then
+            echo "The image contains a database or .env file" >&2
+            exit 1
+          fi
+
+      # In release mode the server must refuse to start without a SECRET_KEY,
+      # which proves the image does not carry one.
+      - name: Refuses to start without SECRET_KEY
+        run: |
+          if docker run --rm whoknows-backend:ci; then
+            echo "The container started without a SECRET_KEY" >&2
+            exit 1
+          fi
+
+      - name: Starts and answers /health
+        run: |
+          docker run -d --name backend -p 8080:8080 \
+            -e SECRET_KEY="$(openssl rand -hex 32)" whoknows-backend:ci
+          for _ in $(seq 1 20); do
+            if curl -fsS http://localhost:8080/health; then
+              exit 0
+            fi
+            sleep 1
+          done
+          docker logs backend
+          exit 1
+
+      - name: Runs as a non-root user
+        run: test "$(docker inspect --format '{{.Config.User}}' whoknows-backend:ci)" = "65532:65532"
+
+      - name: Seed program works
+        run: docker exec backend /app/seed
+
+      - name: Logs
+        if: always()
+        run: docker logs backend || true

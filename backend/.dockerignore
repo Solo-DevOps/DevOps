@@ -1,0 +1,20 @@
+# Keep secrets, databases and build output out of the build context, so they
+# can never end up in the image.
+.env
+.env.*
+!.env.example
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+bin/
+coverage.out
+*.test
+
+Dockerfile
+.dockerignore
+.golangci.yml
+README.md
