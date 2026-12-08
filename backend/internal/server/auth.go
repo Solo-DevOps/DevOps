@@ -38,6 +38,11 @@ type HTTPValidationError struct {
 }
 
 // registerPage renders the sign up page (GET /register).
+// @Summary Serve Register Page
+// @ID serve_register_page_register_get
+// @Produce html
+// @Success 200 {string} string "Successful Response"
+// @Router /register [get]
 func registerPage(c *gin.Context) {
 	c.HTML(http.StatusOK, "register.html", gin.H{"Title": "Sign Up"})
 }
@@ -48,6 +53,22 @@ func registerPage(c *gin.Context) {
 //   - 422: a required field is missing (HTTPValidationError)
 //   - 400: a field is invalid, e.g. the passwords do not match
 //   - 409: the username or email is already in use
+//
+// @Summary Register
+// @ID register_api_register_post
+// @Tags auth
+// @Accept x-www-form-urlencoded
+// @Produce json
+// @Param username  formData string true  "Username"
+// @Param email     formData string true  "Email"
+// @Param password  formData string true  "Password"
+// @Param password2 formData string false "Confirm password"
+// @Success 200 {object} AuthResponse        "Successful Response"
+// @Failure 400 {object} AuthResponse        "Invalid registration data"
+// @Failure 409 {object} AuthResponse        "Username or email already exists"
+// @Failure 422 {object} HTTPValidationError  "Missing required form fields"
+// @Failure 500 {object} AuthResponse        "Internal Server Error"
+// @Router /api/register [post]
 func (h handlers) apiRegister(c *gin.Context) {
 	if missing := missingFormFields(c, "username", "email", "password"); len(missing) > 0 {
 		c.JSON(http.StatusUnprocessableEntity, HTTPValidationError{Detail: missing})

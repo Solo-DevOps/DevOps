@@ -13,6 +13,20 @@ definitions:
       url:
         type: string
     type: object
+  server.AuthResponse:
+    properties:
+      message:
+        type: string
+      statusCode:
+        type: integer
+    type: object
+  server.HTTPValidationError:
+    properties:
+      detail:
+        items:
+          $ref: '#/definitions/server.ValidationError'
+        type: array
+    type: object
   server.RequestValidationError:
     properties:
       message:
@@ -27,12 +41,100 @@ definitions:
           $ref: '#/definitions/pages.Page'
         type: array
     type: object
+  server.ValidationError:
+    properties:
+      loc:
+        items:
+          type: string
+        type: array
+      msg:
+        type: string
+      type:
+        type: string
+    type: object
 info:
   contact: {}
   description: Search engine API rewritten in Go and Gin.
   title: ¿Who Knows? API
   version: "1.0"
 paths:
+  /:
+    get:
+      operationId: serve_root_page__get
+      produces:
+      - text/html
+      responses:
+        "200":
+          description: Successful Response
+          schema:
+            type: string
+        "500":
+          description: Internal Server Error
+          schema:
+            type: string
+      summary: Serve Root Page
+  /about:
+    get:
+      operationId: serve_about_page_about_get
+      produces:
+      - text/html
+      responses:
+        "200":
+          description: Successful Response
+          schema:
+            type: string
+      summary: Serve About Page
+  /api/register:
+    post:
+      consumes:
+      - application/x-www-form-urlencoded
+      operationId: register_api_register_post
+      parameters:
+      - description: Username
+        in: formData
+        name: username
+        required: true
+        type: string
+      - description: Email
+        in: formData
+        name: email
+        required: true
+        type: string
+      - description: Password
+        in: formData
+        name: password
+        required: true
+        type: string
+      - description: Confirm password
+        in: formData
+        name: password2
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Successful Response
+          schema:
+            $ref: '#/definitions/server.AuthResponse'
+        "400":
+          description: Invalid registration data
+          schema:
+            $ref: '#/definitions/server.AuthResponse'
+        "409":
+          description: Username or email already exists
+          schema:
+            $ref: '#/definitions/server.AuthResponse'
+        "422":
+          description: Missing required form fields
+          schema:
+            $ref: '#/definitions/server.HTTPValidationError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/server.AuthResponse'
+      summary: Register
+      tags:
+      - auth
   /api/search:
     get:
       operationId: search_api_search_get
@@ -81,4 +183,15 @@ paths:
       summary: Health check
       tags:
       - health
+  /register:
+    get:
+      operationId: serve_register_page_register_get
+      produces:
+      - text/html
+      responses:
+        "200":
+          description: Successful Response
+          schema:
+            type: string
+      summary: Serve Register Page
 swagger: "2.0"
