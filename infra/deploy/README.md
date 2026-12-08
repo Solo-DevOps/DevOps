@@ -13,7 +13,7 @@ The Go backend runs on the [Azure VM](../azure/README.md) as a systemd service a
 The service restarts automatically if the process crashes (`Restart=always`) and starts on boot (`systemctl enable`).
 It listens on port 80 without running as root, using the `CAP_NET_BIND_SERVICE` capability.
 
-This is a manual deployment. Continuous deployment with GitHub Actions comes later.
+This is a manual deployment. Continuous deployment with GitHub Actions comes later and uses the secrets below.
 
 ## First time: set up the server
 
@@ -68,3 +68,39 @@ Test the automatic restart by killing the process; systemd starts it again after
 ```bash
 sudo systemctl kill -s KILL whoknows && sleep 3 && systemctl is-active whoknows
 ```
+
+## GitHub Secrets
+
+Workflows that deploy to the VM get the connection details from GitHub Secrets
+(*Settings → Secrets and variables → Actions*), never from the workflow files or the repository.
+Secret values cannot be read back after they are saved; to change one, set it again.
+
+| Secret | Contents |
+|---|---|
+| `SSH_HOST` | The VM's public IP address |
+| `SSH_USER` | The admin user on the VM (`azureuser`) |
+| `SSH_PRIVATE_KEY` | Private key of a dedicated deploy key pair (see below) |
+| `SSH_KNOWN_HOSTS` | Output of `ssh-keyscan <SSH_HOST>`, so the workflow can verify it connects to the right server |
+
+### The deploy key
+
+GitHub Actions uses its own key pair, not a personal key. It has no passphrase, because a workflow cannot
+type one, so it must only ever be stored in GitHub Secrets. If it leaks, remove its line from
+`~/.ssh/authorized_keys` on the VM; personal keys are not affected.
+
+```powershell
+# Create the key pair (no passphrase)
+ssh-keygen -t ed25519 -f "$HOME\.ssh\whoknows_deploy" -C "github-actions-deploy" -N '""'
+
+# Allow it on the VM
+Get-Content "$HOME\.ssh\whoknows_deploy.pub" | ssh azureuser@4.165.103.251 "cat >> ~/.ssh/authorized_keys"
+
+# Test it
+ssh -i "$HOME\.ssh\whoknows_deploy" azureuser@4.165.103.251 "echo deploy key works"
+
+# The server's host keys for SSH_KNOWN_HOSTS
+ssh-keyscan 4.165.103.251
+```
+
+The value of `SSH_PRIVATE_KEY` is the whole content of `whoknows_deploy` (the file without `.pub`),
+including the `-----BEGIN` and `-----END` lines.
