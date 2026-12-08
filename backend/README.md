@@ -43,6 +43,14 @@ To fill a fresh database with a few sample pages for local development:
 go run ./cmd/seed
 ```
 
+## Sessions
+
+Logins are kept in a `session` cookie that holds the user id and an expiry time (7 days),
+signed with HMAC-SHA256 using `SECRET_KEY` (`internal/session`). The browser cannot change
+the cookie without the signature failing, and changing `SECRET_KEY` logs everyone out.
+Cookies are `HttpOnly` and `SameSite=Lax`, and `Secure` when the request uses HTTPS.
+Nothing is stored on the server, so logging out deletes the cookie in that browser only.
+
 ## Endpoints
 
 | Method | Path | Description |
@@ -52,6 +60,9 @@ go run ./cmd/seed
 | GET | `/about` | About page |
 | GET | `/register` | Sign up page. The form posts to `/api/register` |
 | POST | `/api/register` | Create a user (form fields `username`, `email`, `password`, `password2`). 200 on success, 422 if a required field is missing, 400 if a field is invalid, 409 if the username or email is taken |
+| GET | `/login` | Login page. The form posts to `/api/login` |
+| POST | `/api/login` | Log in (form fields `username`, `password`) and set the session cookie. 200 on success, 422 if a field is missing, 401 if the username or password is wrong |
+| GET | `/api/logout` | Log out and delete the session cookie. Always 200 |
 | GET | `/health` | Returns `{"status":"ok"}` when the server is running |
 | GET | `/static/*` | CSS and images, embedded in the binary |
 
