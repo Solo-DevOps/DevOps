@@ -1,0 +1,38 @@
+# Analyses the code with SonarQube Cloud (bugs, code smells, security
+# hotspots, duplication and test coverage). Results:
+# https://sonarcloud.io/project/overview?id=Solo-DevOps_DevOps
+name: Code quality
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  sonar:
+    name: SonarQube Cloud
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          # Full history, so SonarQube can tell new code from old code.
+          fetch-depth: 0
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+
+      - name: Test with coverage
+        working-directory: backend
+        run: go test -coverprofile=coverage.out ./...
+
+      - name: SonarQube Cloud scan
+        uses: SonarSource/sonarqube-scan-action@v8
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
