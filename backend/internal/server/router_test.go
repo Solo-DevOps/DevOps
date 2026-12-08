@@ -215,3 +215,17 @@ func TestTeamPhotoIsServed(t *testing.T) {
 		t.Errorf("expected image/png, got %q", ct)
 	}
 }
+
+// The search field gets focus on the empty front page, so users can type at
+// once. With results shown it does not, so focus does not jump away from the
+// results (and screen readers start at the top of the page).
+func TestSearchFieldAutofocusOnlyWithoutQuery(t *testing.T) {
+	router := newTestRouter(t, &fakeSearcher{})
+
+	if body := get(router, "/").Body.String(); !strings.Contains(body, "autofocus") {
+		t.Error("expected autofocus on the empty search page")
+	}
+	if body := get(router, "/?q=go").Body.String(); strings.Contains(body, "autofocus") {
+		t.Error("expected no autofocus when results are shown")
+	}
+}
