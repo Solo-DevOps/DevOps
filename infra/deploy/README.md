@@ -102,5 +102,12 @@ ssh -i "$HOME\.ssh\whoknows_deploy" azureuser@4.165.103.251 "echo deploy key wor
 ssh-keyscan 4.165.103.251
 ```
 
+The OpenSSH that ships with Windows may fail with `choose_kex: unsupported KEX method`. Then take the
+host keys from your own `known_hosts`, which were saved when you first connected:
+
+```powershell
+Select-String "4.165.103.251" "$HOME\.ssh\known_hosts" | ForEach-Object { $_.Line }
+```
+
 The value of `SSH_PRIVATE_KEY` is the whole content of `whoknows_deploy` (the file without `.pub`),
 including the `-----BEGIN` and `-----END` lines.
