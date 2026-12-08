@@ -12,6 +12,7 @@ The project starts from the legacy `¿Who Knows?` search engine (Python 2.7 / Fl
 | `backend/` | The new backend written in Go with Gin (work in progress) |
 | `.github/workflows/` | CI pipelines (GitHub Actions) |
 | `docs/` | Project documentation, including the backlog overview |
+| `infra/` | Infrastructure: scripts and documentation for the Azure VM |
 | `scripts/` | Helper scripts (e.g. creating the backlog issues) |
 | `.github/workflows/` | GitHub Actions workflows |
 
@@ -24,4 +25,5 @@ The project starts from the legacy `¿Who Knows?` search engine (Python 2.7 / Fl
 | [Choices and challenges](docs/choices_and_challenges.md) | Language, framework and frontend choices, and the challenges along the way |
 | [Branching strategy](docs/branching_strategy.md) | The chosen git workflow and reflections on it |
 | [OpenAPI specification](backend/docs/swagger.yaml) | Generated from the Go code with swag |
+| [Azure VM](infra/azure/README.md) | How the VM is created, connected to and torn down |
 | [Backlog](docs/backlog.md) | Overview of the planned issues |
