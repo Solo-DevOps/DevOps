@@ -165,3 +165,32 @@ func TestStaticFilesAreServed(t *testing.T) {
 		t.Fatalf("expected status %d, got %d", http.StatusOK, rec.Code)
 	}
 }
+
+func TestAboutPage(t *testing.T) {
+	rec := get(newTestRouter(t, &fakeSearcher{}), "/about")
+
+	if rec.Code != http.StatusOK {
+		t.Fatalf("expected status %d, got %d", http.StatusOK, rec.Code)
+	}
+	body := rec.Body.String()
+	if !strings.Contains(body, "Our mission") {
+		t.Error("expected the about text on the page")
+	}
+	if !strings.Contains(body, "<title>About - ¿Who Knows?</title>") {
+		t.Error("expected the page title to include About")
+	}
+	if !strings.Contains(body, `src="/static/monkgroup.png"`) {
+		t.Error("expected the team photo on the page")
+	}
+}
+
+func TestTeamPhotoIsServed(t *testing.T) {
+	rec := get(newTestRouter(t, &fakeSearcher{}), "/static/monkgroup.png")
+
+	if rec.Code != http.StatusOK {
+		t.Fatalf("expected status %d, got %d", http.StatusOK, rec.Code)
+	}
+	if ct := rec.Header().Get("Content-Type"); ct != "image/png" {
+		t.Errorf("expected image/png, got %q", ct)
+	}
+}

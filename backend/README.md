@@ -49,6 +49,7 @@ go run ./cmd/seed
 |---|---|---|
 | GET | `/` | Search page. `?q=` and `?language=` (default `en`) render results on the server |
 | GET | `/api/search` | Search as JSON: `{"data": [...]}`. `q` is required (422 if missing), `language` defaults to `en` |
+| GET | `/about` | About page |
 | GET | `/health` | Returns `{"status":"ok"}` when the server is running |
 | GET | `/static/*` | CSS and images, embedded in the binary |
 
