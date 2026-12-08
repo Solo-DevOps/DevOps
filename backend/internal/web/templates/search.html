@@ -1,7 +1,7 @@
 {{define "body"}}
 <form method="get" action="/" role="search">
   <label for="search-input" class="visually-hidden">Search</label>
-  <input id="search-input" name="q" type="search" placeholder="Search..." value="{{.Query}}" autofocus>
+  <input id="search-input" name="q" type="search" placeholder="Search..." value="{{.Query}}"{{if not .Query}} autofocus{{end}}>
   <button id="search-button" type="submit">Search</button>
 </form>
 
