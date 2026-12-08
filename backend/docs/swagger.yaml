@@ -1,0 +1,84 @@
+basePath: /
+definitions:
+  pages.Page:
+    properties:
+      content:
+        type: string
+      language:
+        type: string
+      last_updated:
+        type: string
+      title:
+        type: string
+      url:
+        type: string
+    type: object
+  server.RequestValidationError:
+    properties:
+      message:
+        type: string
+      statusCode:
+        type: integer
+    type: object
+  server.SearchResponse:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/pages.Page'
+        type: array
+    type: object
+info:
+  contact: {}
+  description: Search engine API rewritten in Go and Gin.
+  title: ¿Who Knows? API
+  version: "1.0"
+paths:
+  /api/search:
+    get:
+      operationId: search_api_search_get
+      parameters:
+      - description: Search query
+        in: query
+        name: q
+        required: true
+        type: string
+      - default: en
+        description: Language code (e.g., 'en')
+        in: query
+        name: language
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Successful Response
+          schema:
+            $ref: '#/definitions/server.SearchResponse'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/server.RequestValidationError'
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Search
+      tags:
+      - search
+  /health:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Health check
+      tags:
+      - health
+swagger: "2.0"
