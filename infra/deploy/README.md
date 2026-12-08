@@ -109,5 +109,8 @@ host keys from your own `known_hosts`, which were saved when you first connected
 Select-String "4.165.103.251" "$HOME\.ssh\known_hosts" | ForEach-Object { $_.Line }
 ```
 
+To check that the secrets work, run the **Check server connection** workflow from the Actions tab.
+It connects with the deploy key and prints whether the service is active.
+
 The value of `SSH_PRIVATE_KEY` is the whole content of `whoknows_deploy` (the file without `.pub`),
 including the `-----BEGIN` and `-----END` lines.
