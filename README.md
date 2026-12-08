@@ -14,3 +14,14 @@ The project starts from the legacy `¿Who Knows?` search engine (Python 2.7 / Fl
 | `docs/` | Project documentation, including the backlog overview |
 | `scripts/` | Helper scripts (e.g. creating the backlog issues) |
 | `.github/workflows/` | GitHub Actions workflows |
+
+## Documentation
+
+| Document | Contents |
+|---|---|
+| [Dependency graphs](docs/dependency_graphs/) | Build/test and runtime dependencies of the legacy system |
+| [Problems with the codebase](docs/problems.md) | Problems found in the legacy code, prioritised |
+| [Choices and challenges](docs/choices_and_challenges.md) | Language, framework and frontend choices, and the challenges along the way |
+| [Branching strategy](docs/branching_strategy.md) | The chosen git workflow and reflections on it |
+| [OpenAPI specification](backend/docs/swagger.yaml) | Generated from the Go code with swag |
+| [Backlog](docs/backlog.md) | Overview of the planned issues |
