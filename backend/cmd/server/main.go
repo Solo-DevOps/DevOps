@@ -12,6 +12,7 @@ import (
 	"github.com/Solo-DevOps/DevOps/backend/internal/database"
 	"github.com/Solo-DevOps/DevOps/backend/internal/pages"
 	"github.com/Solo-DevOps/DevOps/backend/internal/server"
+	"github.com/Solo-DevOps/DevOps/backend/internal/users"
 )
 
 // @title        ¿Who Knows? API
@@ -40,7 +41,10 @@ func main() {
 	}
 	defer func() { _ = db.Close() }()
 
-	router, err := server.NewRouter(pages.NewStore(db))
+	router, err := server.NewRouter(server.Deps{
+		Searcher: pages.NewStore(db),
+		Users:    users.NewStore(db),
+	})
 	if err != nil {
 		log.Fatalf("could not create router: %v", err)
 	}

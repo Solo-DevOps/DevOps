@@ -16,8 +16,14 @@ type Searcher interface {
 	Search(ctx context.Context, query, language string) ([]pages.Page, error)
 }
 
+// Deps are the services the route handlers depend on.
+type Deps struct {
+	Searcher Searcher
+	Users    UserCreator
+}
+
 // NewRouter creates the Gin engine with all routes registered.
-func NewRouter(searcher Searcher) (*gin.Engine, error) {
+func NewRouter(deps Deps) (*gin.Engine, error) {
 	router := gin.New()
 	router.Use(gin.Logger(), gin.Recovery())
 
@@ -39,14 +45,16 @@ func NewRouter(searcher Searcher) (*gin.Engine, error) {
 	}
 	router.StaticFS("/static", http.FS(static))
 
-	h := handlers{searcher: searcher}
+	h := handlers{searcher: deps.Searcher, users: deps.Users}
 
 	router.GET("/health", healthHandler)
 	router.GET("/", h.searchPage)
 	router.GET("/about", aboutPage)
+	router.GET("/register", registerPage)
 
 	api := router.Group("/api")
 	api.GET("/search", h.apiSearch)
+	api.POST("/register", h.apiRegister)
 
 	return router, nil
 }
