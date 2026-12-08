@@ -1,15 +1,12 @@
 name: Backend CI
 
+# Runs on every pull request, not only those that touch backend/: the checks
+# are required by the branch protection on main, and a required check that
+# never runs would block the pull request forever.
 on:
   push:
     branches: [main]
-    paths:
-      - "backend/**"
-      - ".github/workflows/backend-ci.yml"
   pull_request:
-    paths:
-      - "backend/**"
-      - ".github/workflows/backend-ci.yml"
 
 permissions:
   contents: read
