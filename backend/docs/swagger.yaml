@@ -33,6 +33,32 @@ info:
   title: ¿Who Knows? API
   version: "1.0"
 paths:
+  /:
+    get:
+      operationId: serve_root_page__get
+      produces:
+      - text/html
+      responses:
+        "200":
+          description: Successful Response
+          schema:
+            type: string
+        "500":
+          description: Internal Server Error
+          schema:
+            type: string
+      summary: Serve Root Page
+  /about:
+    get:
+      operationId: serve_about_page_about_get
+      produces:
+      - text/html
+      responses:
+        "200":
+          description: Successful Response
+          schema:
+            type: string
+      summary: Serve About Page
   /api/search:
     get:
       operationId: search_api_search_get
@@ -81,4 +107,15 @@ paths:
       summary: Health check
       tags:
       - health
+  /register:
+    get:
+      operationId: serve_register_page_register_get
+      produces:
+      - text/html
+      responses:
+        "200":
+          description: Successful Response
+          schema:
+            type: string
+      summary: Serve Register Page
 swagger: "2.0"

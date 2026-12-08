@@ -38,6 +38,11 @@ type HTTPValidationError struct {
 }
 
 // registerPage renders the sign up page (GET /register).
+// @Summary Serve Register Page
+// @ID serve_register_page_register_get
+// @Produce html
+// @Success 200 {string} string "Successful Response"
+// @Router /register [get]
 func registerPage(c *gin.Context) {
 	c.HTML(http.StatusOK, "register.html", gin.H{"Title": "Sign Up"})
 }

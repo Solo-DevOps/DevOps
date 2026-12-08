@@ -28,6 +28,12 @@ type RequestValidationError struct {
 
 // searchPage renders the search page (GET /). Results are rendered on the
 // server, so searching works without JavaScript.
+// @Summary Serve Root Page
+// @ID serve_root_page__get
+// @Produce html
+// @Success 200 {string} string "Successful Response"
+// @Failure 500 {string} string "Internal Server Error"
+// @Router / [get]
 func (h handlers) searchPage(c *gin.Context) {
 	query := c.Query("q")
 	language := c.DefaultQuery("language", pages.DefaultLanguage)
