@@ -45,9 +45,9 @@ func validRegistration() url.Values {
 	}
 }
 
-func decodeAuth(t *testing.T, rec *httptest.ResponseRecorder) authResponse {
+func decodeAuth(t *testing.T, rec *httptest.ResponseRecorder) AuthResponse {
 	t.Helper()
-	var body authResponse
+	var body AuthResponse
 	if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil {
 		t.Fatalf("invalid JSON %q: %v", rec.Body.String(), err)
 	}
@@ -92,7 +92,7 @@ func TestAPIRegisterMissingFieldsReturns422(t *testing.T) {
 	if rec.Code != http.StatusUnprocessableEntity {
 		t.Fatalf("expected status %d, got %d", http.StatusUnprocessableEntity, rec.Code)
 	}
-	var body httpValidationError
+	var body HTTPValidationError
 	if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil {
 		t.Fatalf("invalid JSON: %v", err)
 	}

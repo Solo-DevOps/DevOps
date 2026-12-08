@@ -18,22 +18,23 @@ type UserCreator interface {
 	Create(ctx context.Context, username, email, password string) error
 }
 
-// authResponse is the body of the auth endpoints (AuthResponse in the OpenAPI spec).
-type authResponse struct {
+// AuthResponse is the body of the auth endpoints (AuthResponse in the OpenAPI spec).
+type AuthResponse struct {
 	StatusCode int    `json:"statusCode"`
 	Message    string `json:"message"`
 }
 
-// fieldError and httpValidationError match HTTPValidationError in the OpenAPI
-// spec, used when required form fields are missing.
-type fieldError struct {
+// ValidationError is one entry in HTTPValidationError (ValidationError in the OpenAPI spec).
+type ValidationError struct {
 	Loc  []string `json:"loc"`
 	Msg  string   `json:"msg"`
 	Type string   `json:"type"`
 }
 
-type httpValidationError struct {
-	Detail []fieldError `json:"detail"`
+// HTTPValidationError is the 422 body when required form fields are missing
+// (HTTPValidationError in the OpenAPI spec).
+type HTTPValidationError struct {
+	Detail []ValidationError `json:"detail"`
 }
 
 // registerPage renders the sign up page (GET /register).
@@ -49,7 +50,7 @@ func registerPage(c *gin.Context) {
 //   - 409: the username or email is already in use
 func (h handlers) apiRegister(c *gin.Context) {
 	if missing := missingFormFields(c, "username", "email", "password"); len(missing) > 0 {
-		c.JSON(http.StatusUnprocessableEntity, httpValidationError{Detail: missing})
+		c.JSON(http.StatusUnprocessableEntity, HTTPValidationError{Detail: missing})
 		return
 	}
 
@@ -78,18 +79,18 @@ func (h handlers) apiRegister(c *gin.Context) {
 
 // missingFormFields returns an error entry for every required field that is
 // absent from the submitted form.
-func missingFormFields(c *gin.Context, fields ...string) []fieldError {
-	var missing []fieldError
+func missingFormFields(c *gin.Context, fields ...string) []ValidationError {
+	var missing []ValidationError
 	for _, field := range fields {
 		if _, ok := c.GetPostForm(field); !ok {
-			missing = append(missing, fieldError{Loc: []string{"body", field}, Msg: "Field required", Type: "missing"})
+			missing = append(missing, ValidationError{Loc: []string{"body", field}, Msg: "Field required", Type: "missing"})
 		}
 	}
 	return missing
 }
 
 func respondAuth(c *gin.Context, status int, message string) {
-	c.JSON(status, authResponse{StatusCode: status, Message: capitalize(message)})
+	c.JSON(status, AuthResponse{StatusCode: status, Message: capitalize(message)})
 }
 
 // capitalize upper-cases the first letter. Go error strings are lowercase by
