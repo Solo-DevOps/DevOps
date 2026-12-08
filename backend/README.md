@@ -4,7 +4,7 @@ The rewrite of the legacy Flask server in Go with the [Gin](https://gin-gonic.co
 
 ## Requirements
 
-- Go 1.25 or newer
+- Go 1.26 or newer
 - [golangci-lint](https://golangci-lint.run/) (optional, for linting locally)
 
 ## Getting started
@@ -27,6 +27,10 @@ Real environment variables always take precedence over `.env`, and `.env` is nev
 | `DATABASE_PATH` | `whoknows.db` | Path to the SQLite database file |
 | `SECRET_KEY` | random (debug/test only) | Key for signing session cookies. Required, min. 32 characters, when `GIN_MODE=release` |
 | `GIN_MODE` | `debug` | `debug`, `release` or `test` |
+| `WEATHER_API_URL` | `https://api.open-meteo.com` | Base URL of the weather API |
+| `WEATHER_LOCATION` | `Copenhagen` | Name shown on the weather page |
+| `WEATHER_LATITUDE` | `55.6761` | Latitude of the forecast location |
+| `WEATHER_LONGITUDE` | `12.5683` | Longitude of the forecast location |
 
 The server refuses to start if a value is invalid, or if `GIN_MODE=release` is used without a strong `SECRET_KEY`.
 
@@ -51,6 +55,17 @@ the cookie without the signature failing, and changing `SECRET_KEY` logs everyon
 Cookies are `HttpOnly` and `SameSite=Lax`, and `Secure` when the request uses HTTPS.
 Nothing is stored on the server, so logging out deletes the cookie in that browser only.
 
+## Weather
+
+The weather page uses the free [Open-Meteo](https://open-meteo.com) forecast API (`internal/weather`).
+It needs no API key or account for non-commercial use, so there is no secret to manage.
+
+- The forecast is **cached for 15 minutes**, so the number of calls to Open-Meteo stays the same no matter
+  how many users visit the page. When the cache expires under load, only one request calls the API.
+- Requests to Open-Meteo **time out after 5 seconds**, so a slow weather service cannot make the page hang.
+- If Open-Meteo fails, the **last forecast is shown** until a new one can be fetched. Only if there has never
+  been a forecast does `/api/weather` return 503 and the page show a message instead.
+
 ## Endpoints
 
 | Method | Path | Description |
@@ -63,6 +78,8 @@ Nothing is stored on the server, so logging out deletes the cookie in that brows
 | GET | `/login` | Login page. The form posts to `/api/login` |
 | POST | `/api/login` | Log in (form fields `username`, `password`) and set the session cookie. 200 on success, 422 if a field is missing, 401 if the username or password is wrong |
 | GET | `/api/logout` | Log out and delete the session cookie. Always 200 |
+| GET | `/weather` | Weather page with the current weather and the daily forecast |
+| GET | `/api/weather` | The forecast as JSON: `{"data": {...}}`. 503 if no forecast is available |
 | GET | `/health` | Returns `{"status":"ok"}` when the server is running |
 | GET | `/static/*` | CSS and images, embedded in the binary |
 
