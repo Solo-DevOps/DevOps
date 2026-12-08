@@ -1,0 +1,36 @@
+# systemd service for the WhoKnows backend.
+# Installed to /etc/systemd/system/whoknows.service by setup_server.sh.
+
+[Unit]
+Description=WhoKnows search engine
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=whoknows
+Group=whoknows
+WorkingDirectory=/var/lib/whoknows
+EnvironmentFile=/etc/whoknows/whoknows.env
+ExecStart=/opt/whoknows/whoknows
+
+# Restart if the process crashes or is killed. Together with
+# `systemctl enable` the service also starts again after a reboot.
+Restart=always
+RestartSec=2
+
+# Ports below 1024 normally require root. This grants only the right to bind
+# to them, so the server can listen on port 80 as the unprivileged user.
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+
+# Sandboxing: the process cannot gain new privileges, sees a read-only file
+# system except for its data directory, and cannot read home directories.
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/whoknows
+
+[Install]
+WantedBy=multi-user.target
