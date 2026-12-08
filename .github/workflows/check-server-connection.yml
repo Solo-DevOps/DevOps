@@ -1,0 +1,29 @@
+# Checks that GitHub Actions can reach the VM with the deploy secrets.
+# Run it manually from the Actions tab ("Run workflow").
+name: Check server connection
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ssh:
+    name: SSH to the VM
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set up the SSH key and known hosts
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: Check the service on the VM
+        env:
+          SSH_TARGET: ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}
+        run: ssh "$SSH_TARGET" "hostname && systemctl is-active whoknows"
