@@ -43,6 +43,7 @@ func NewRouter(searcher Searcher) (*gin.Engine, error) {
 
 	router.GET("/health", healthHandler)
 	router.GET("/", h.searchPage)
+	router.GET("/about", aboutPage)
 
 	api := router.Group("/api")
 	api.GET("/search", h.apiSearch)
