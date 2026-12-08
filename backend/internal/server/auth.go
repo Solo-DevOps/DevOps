@@ -53,6 +53,7 @@ func registerPage(c *gin.Context) {
 //   - 422: a required field is missing (HTTPValidationError)
 //   - 400: a field is invalid, e.g. the passwords do not match
 //   - 409: the username or email is already in use
+//
 // @Summary Register
 // @ID register_api_register_post
 // @Tags auth
