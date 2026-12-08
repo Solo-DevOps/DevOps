@@ -14,13 +14,13 @@ type handlers struct {
 	searcher Searcher
 }
 
-// searchResponse is the body of GET /api/search (SearchResponse in the OpenAPI spec).
-type searchResponse struct {
+// SearchResponse is the body of GET /api/search.
+type SearchResponse struct {
 	Data []pages.Page `json:"data"`
 }
 
-// validationError is the 422 body (RequestValidationError in the OpenAPI spec).
-type validationError struct {
+// RequestValidationError is the response when the required query is missing.
+type RequestValidationError struct {
 	StatusCode int    `json:"statusCode"`
 	Message    string `json:"message"`
 }
@@ -45,10 +45,20 @@ func (h handlers) searchPage(c *gin.Context) {
 }
 
 // apiSearch handles GET /api/search and returns the results as JSON.
+// @Summary     Search
+// @ID          search_api_search_get
+// @Tags        search
+// @Produce     json
+// @Param       q        query  string  true   "Search query"
+// @Param       language query  string  false  "Language code (e.g., 'en')" default(en)
+// @Success     200      {object} SearchResponse          "Successful Response"
+// @Failure     422      {object} RequestValidationError  "Unprocessable Entity"
+// @Failure     500      {object} map[string]string       "Internal Server Error"
+// @Router      /api/search [get]
 func (h handlers) apiSearch(c *gin.Context) {
 	query, ok := c.GetQuery("q")
 	if !ok {
-		c.JSON(http.StatusUnprocessableEntity, validationError{
+		c.JSON(http.StatusUnprocessableEntity, RequestValidationError{
 			StatusCode: http.StatusUnprocessableEntity,
 			Message:    "query parameter 'q' is required",
 		})
@@ -63,5 +73,5 @@ func (h handlers) apiSearch(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, searchResponse{Data: results})
+	c.JSON(http.StatusOK, SearchResponse{Data: results})
 }
