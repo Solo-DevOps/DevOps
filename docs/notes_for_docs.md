@@ -75,3 +75,15 @@ Brugen er allerede beskrevet i `backend/README.md`. Her er valgene og udfordring
 - [ ] **Test i CI:** Jobbet `Docker image` bygger imaget med en falsk `.env` og database i mappen. Derefter tjekker det, at de ikke ender i imaget, at containeren svarer på `/health`, kører som non-root, nægter at starte uden `SECRET_KEY`, og at seed-programmet virker.
 - [ ] **Udfordring:** Databasen forsvinder, når containeren slettes, medmindre den ligger på et volume. Til refleksion: Hvordan passer det med SQLite, når der senere skal opgraderes databasen (#47)?
 - [ ] **Til "How are we DevOps":** Samme image kan nu køre lokalt, i CI og på serveren ("works on my machine"-problemet).
+
+---
+
+## Postman-monitor (issue #30, PR #90) → `docs/choices_and_challenges.md` og senere Monitoring Realization (#51)
+
+- [ ] **Valg: én request (`/api/search`) frem for `/health`.** Gratisplanen giver ca. én monitor-request i timen. En søgning tjekker også databasen, mens `/health` kun viser, at processen kører.
+  - Til refleksion: Hvad opdager monitoren *ikke*? Fx login/registrering, vejrsiden og om Open-Meteo svarer.
+- [ ] **Valg: svartid under 1000 ms** frem for kursusets 200 ms. Monitoren kører fra Postman Cloud, langt fra VM'en i Sweden Central. I CI var svartiden 22 ms, så forskellen skyldes netværket og ikke serveren.
+- [ ] **Collectionen ligger i repo'et** og køres med newman i CI mod Docker-imaget. Et API-skift, der ville knække monitoren, fejler derfor allerede i PR'en.
+- [ ] **Udfordring:** Monitoren tjekker kun hver time, så nedetid kan vare op til en time, før nogen opdager den.
+- [ ] **Til #51 (Monitoring Realization):** Notér, hvis monitoren nogensinde sender en alarm: hvornår, hvad der var galt, og hvad der blev rettet. Det er råmateriale til både #51 og en postmortem (#41).
+- [ ] ⚠️ **Mangler stadig:** Opret monitoren i Postman, og test alarmen ved at stoppe servicen. Se `monitoring/README.md`.
