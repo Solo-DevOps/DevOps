@@ -2,13 +2,22 @@
 package server
 
 import (
+	"context"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
+
+	"github.com/Solo-DevOps/DevOps/backend/internal/pages"
+	"github.com/Solo-DevOps/DevOps/backend/internal/web"
 )
 
+// Searcher finds pages matching a query. Implemented by pages.Store.
+type Searcher interface {
+	Search(ctx context.Context, query, language string) ([]pages.Page, error)
+}
+
 // NewRouter creates the Gin engine with all routes registered.
-func NewRouter() (*gin.Engine, error) {
+func NewRouter(searcher Searcher) (*gin.Engine, error) {
 	router := gin.New()
 	router.Use(gin.Logger(), gin.Recovery())
 
@@ -18,7 +27,25 @@ func NewRouter() (*gin.Engine, error) {
 		return nil, err
 	}
 
+	templates, err := web.LoadPages()
+	if err != nil {
+		return nil, err
+	}
+	router.HTMLRender = templates
+
+	static, err := web.Static()
+	if err != nil {
+		return nil, err
+	}
+	router.StaticFS("/static", http.FS(static))
+
+	h := handlers{searcher: searcher}
+
 	router.GET("/health", healthHandler)
+	router.GET("/", h.searchPage)
+
+	api := router.Group("/api")
+	api.GET("/search", h.apiSearch)
 
 	return router, nil
 }
