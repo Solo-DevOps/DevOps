@@ -1,8 +1,6 @@
 package server
 
 import (
-	"net/http"
-
 	"github.com/gin-gonic/gin"
 )
 
@@ -12,6 +10,6 @@ import (
 // @Produce html
 // @Success 200 {string} string "Successful Response"
 // @Router /about [get]
-func aboutPage(c *gin.Context) {
-	c.HTML(http.StatusOK, "about.html", gin.H{"Title": "About"})
+func (h handlers) aboutPage(c *gin.Context) {
+	h.render(c, "about.html", gin.H{"Title": "About"})
 }

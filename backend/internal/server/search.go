@@ -7,12 +7,14 @@ import (
 	"github.com/gin-gonic/gin"
 
 	"github.com/Solo-DevOps/DevOps/backend/internal/pages"
+	"github.com/Solo-DevOps/DevOps/backend/internal/session"
 )
 
 // handlers holds the dependencies of the route handlers.
 type handlers struct {
 	searcher Searcher
-	users    UserCreator
+	users    UserStore
+	sessions *session.Manager
 }
 
 // SearchResponse is the body of GET /api/search.
@@ -45,7 +47,7 @@ func (h handlers) searchPage(c *gin.Context) {
 		return
 	}
 
-	c.HTML(http.StatusOK, "search.html", gin.H{
+	h.render(c, "search.html", gin.H{
 		"Query":   query,
 		"Results": results,
 	})

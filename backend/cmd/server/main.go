@@ -12,6 +12,7 @@ import (
 	"github.com/Solo-DevOps/DevOps/backend/internal/database"
 	"github.com/Solo-DevOps/DevOps/backend/internal/pages"
 	"github.com/Solo-DevOps/DevOps/backend/internal/server"
+	"github.com/Solo-DevOps/DevOps/backend/internal/session"
 	"github.com/Solo-DevOps/DevOps/backend/internal/users"
 )
 
@@ -41,9 +42,15 @@ func main() {
 	}
 	defer func() { _ = db.Close() }()
 
+	sessions, err := session.NewManager(cfg.SecretKey)
+	if err != nil {
+		log.Fatalf("could not set up sessions: %v", err)
+	}
+
 	router, err := server.NewRouter(server.Deps{
 		Searcher: pages.NewStore(db),
 		Users:    users.NewStore(db),
+		Sessions: sessions,
 	})
 	if err != nil {
 		log.Fatalf("could not create router: %v", err)

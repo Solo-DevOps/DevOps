@@ -3,11 +3,13 @@ package server
 
 import (
 	"context"
+	"errors"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
 
 	"github.com/Solo-DevOps/DevOps/backend/internal/pages"
+	"github.com/Solo-DevOps/DevOps/backend/internal/session"
 	"github.com/Solo-DevOps/DevOps/backend/internal/web"
 )
 
@@ -19,11 +21,16 @@ type Searcher interface {
 // Deps are the services the route handlers depend on.
 type Deps struct {
 	Searcher Searcher
-	Users    UserCreator
+	Users    UserStore
+	Sessions *session.Manager
 }
 
 // NewRouter creates the Gin engine with all routes registered.
 func NewRouter(deps Deps) (*gin.Engine, error) {
+	if deps.Searcher == nil || deps.Users == nil || deps.Sessions == nil {
+		return nil, errors.New("server: Searcher, Users and Sessions are required")
+	}
+
 	router := gin.New()
 	router.Use(gin.Logger(), gin.Recovery())
 
@@ -45,16 +52,23 @@ func NewRouter(deps Deps) (*gin.Engine, error) {
 	}
 	router.StaticFS("/static", http.FS(static))
 
-	h := handlers{searcher: deps.Searcher, users: deps.Users}
+	h := handlers{searcher: deps.Searcher, users: deps.Users, sessions: deps.Sessions}
 
 	router.GET("/health", healthHandler)
-	router.GET("/", h.searchPage)
-	router.GET("/about", aboutPage)
-	router.GET("/register", registerPage)
 
-	api := router.Group("/api")
+	// Routes that need to know who is logged in. Static files and /health
+	// are outside this group, so they do not cost a database lookup.
+	app := router.Group("/", h.loadUser)
+	app.GET("/", h.searchPage)
+	app.GET("/about", h.aboutPage)
+	app.GET("/register", h.registerPage)
+	app.GET("/login", h.loginPage)
+
+	api := app.Group("/api")
 	api.GET("/search", h.apiSearch)
 	api.POST("/register", h.apiRegister)
+	api.POST("/login", h.apiLogin)
+	api.GET("/logout", h.apiLogout)
 
 	return router, nil
 }

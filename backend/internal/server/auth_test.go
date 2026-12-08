@@ -13,10 +13,17 @@ import (
 	"github.com/Solo-DevOps/DevOps/backend/internal/users"
 )
 
-// fakeUsers records created users and can return a fixed error.
+// fakeUsers records created users, knows a fixed set of accounts and can
+// return a fixed error from every method.
 type fakeUsers struct {
-	err     error
-	created []string
+	err      error
+	created  []string
+	accounts []fakeAccount
+}
+
+type fakeAccount struct {
+	user   users.User
+	phrase string // the account's password
 }
 
 func (f *fakeUsers) Create(_ context.Context, username, _, _ string) error {
@@ -25,6 +32,30 @@ func (f *fakeUsers) Create(_ context.Context, username, _, _ string) error {
 	}
 	f.created = append(f.created, username)
 	return nil
+}
+
+func (f *fakeUsers) Authenticate(_ context.Context, username, password string) (users.User, error) {
+	if f.err != nil {
+		return users.User{}, f.err
+	}
+	for _, a := range f.accounts {
+		if a.user.Username == username && a.phrase == password {
+			return a.user, nil
+		}
+	}
+	return users.User{}, users.ErrInvalidCredentials
+}
+
+func (f *fakeUsers) ByID(_ context.Context, id int64) (users.User, error) {
+	if f.err != nil {
+		return users.User{}, f.err
+	}
+	for _, a := range f.accounts {
+		if a.user.ID == id {
+			return a.user, nil
+		}
+	}
+	return users.User{}, users.ErrNotFound
 }
 
 func postForm(t *testing.T, deps Deps, target string, form url.Values) *httptest.ResponseRecorder {
