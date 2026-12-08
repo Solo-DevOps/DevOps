@@ -43,8 +43,11 @@ and restarts the service.
 A fresh database has no pages. To add the sample pages (run on the VM):
 
 ```bash
-sudo -u whoknows bash -c 'set -a; . /etc/whoknows/whoknows.env; /opt/whoknows/whoknows-seed'
+sudo -u whoknows bash -c 'cd /var/lib/whoknows; set -a; . /etc/whoknows/whoknows.env; /opt/whoknows/whoknows-seed'
 ```
+
+The `cd` matters: the seed program looks for an optional `.env` file in the current folder, and the
+`whoknows` user is not allowed to read your home folder.
 
 ## Check that it works
 
