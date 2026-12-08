@@ -60,6 +60,18 @@ Hvad mangler (og hvorfor):
 
 ---
 
-## Docker (issue #29) → `backend/README.md` og `docs/choices_and_challenges.md`
+## Docker (issue #29, PR #89) → `docs/choices_and_challenges.md`
 
-_Udfyldes, når #29 er færdig._
+Brugen er allerede beskrevet i `backend/README.md`. Her er valgene og udfordringerne:
+
+- [ ] **Valg: Multi-stage build.** Der bygges i `golang:1.26-alpine`, og kun binærfilerne kopieres over i det endelige image. Imaget er 54 MB, og en stor del af det er de to Go-binærer (server og seed).
+- [ ] **Valg: `distroless/static` frem for `alpine` som runtime-image.** Det har ingen shell og ingen pakkemanager, så der er mindre at angribe.
+  - Ulempe: `docker exec … sh` kan ikke bruges til fejlfinding. Det er heller ikke muligt at lave en `HEALTHCHECK` med `curl`/`wget` inde i containeren. Det bliver relevant ved Docker Compose (#31) og smoke test (#37).
+  - Muligt ved, fordi SQLite-driveren er ren Go (`CGO_ENABLED=0`), så binærfilen kræver ikke noget C-bibliotek.
+- [ ] **Valg: non-root (uid 65532).** Kører processen ikke som root, kan et angreb på appen ikke umiddelbart overtage containeren.
+- [ ] **Hemmeligheder (kursets "Keep it secret"):** Imaget skal kunne publiceres offentligt (#32), så `SECRET_KEY` gives med `-e` eller `--env-file`, når containeren startes. Databasen ligger på et volume i `/data`.
+  - `GIN_MODE=release` er sat i imaget, så serveren nægter at starte uden en `SECRET_KEY`. Det beviser også, at imaget ikke indeholder en.
+  - `.dockerignore` holder `.env` og `.db`-filer ude af build-konteksten.
+- [ ] **Test i CI:** Jobbet `Docker image` bygger imaget med en falsk `.env` og database i mappen. Derefter tjekker det, at de ikke ender i imaget, at containeren svarer på `/health`, kører som non-root, nægter at starte uden `SECRET_KEY`, og at seed-programmet virker.
+- [ ] **Udfordring:** Databasen forsvinder, når containeren slettes, medmindre den ligger på et volume. Til refleksion: Hvordan passer det med SQLite, når der senere skal opgraderes databasen (#47)?
+- [ ] **Til "How are we DevOps":** Samme image kan nu køre lokalt, i CI og på serveren ("works on my machine"-problemet).
