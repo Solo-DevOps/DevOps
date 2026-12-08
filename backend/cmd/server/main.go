@@ -14,6 +14,10 @@ import (
 	"github.com/Solo-DevOps/DevOps/backend/internal/server"
 )
 
+// @title        ¿Who Knows? API
+// @version      1.0
+// @description  Search engine API rewritten in Go and Gin.
+// @BasePath     /
 func main() {
 	// A .env file is optional and only meant for local development.
 	if err := config.LoadDotEnv(".env"); err != nil {

@@ -43,7 +43,6 @@ func NewRouter(searcher Searcher) (*gin.Engine, error) {
 
 	router.GET("/health", healthHandler)
 	router.GET("/", h.searchPage)
-	router.GET("/about", aboutPage)
 
 	api := router.Group("/api")
 	api.GET("/search", h.apiSearch)
@@ -52,6 +51,11 @@ func NewRouter(searcher Searcher) (*gin.Engine, error) {
 }
 
 // healthHandler reports that the server is up. Used by monitoring and deployments.
+// @Summary   Health check
+// @Tags      health
+// @Produce   json
+// @Success   200  {object}  map[string]string
+// @Router    /health [get]
 func healthHandler(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"status": "ok"})
 }
