@@ -251,7 +251,11 @@ func TestSessionForDeletedUserIsDropped(t *testing.T) {
 
 func TestForgedSessionCookieIsIgnored(t *testing.T) {
 	b := newBrowser(t, withAlice())
-	b.cookies["session"] = &http.Cookie{Name: "session", Value: "Nw.forged"}
+	forged, err := http.ParseSetCookie("session=Nw.forged")
+	if err != nil {
+		t.Fatal(err)
+	}
+	b.cookies["session"] = forged
 
 	if page := b.get("/").Body.String(); !strings.Contains(page, `id="nav-login"`) {
 		t.Error("a forged cookie must not log anyone in")

@@ -147,6 +147,9 @@ func (m *Manager) sign(name, payload string) []byte {
 }
 
 func (m *Manager) cookie(r *http.Request, name, value string, maxAge int, expires time.Time) *http.Cookie {
+	// Secure cannot always be true: the server is reached over plain HTTP
+	// until TLS is set up, and browsers drop Secure cookies sent over HTTP.
+	//nolint:gosec // G124: Secure is true over HTTPS or when Manager.Secure is set.
 	return &http.Cookie{
 		Name:     name,
 		Value:    value,

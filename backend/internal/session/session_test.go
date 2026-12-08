@@ -101,14 +101,14 @@ func TestTamperedCookieIsRejected(t *testing.T) {
 	payload, _, _ := strings.Cut(cookies(forged)[0].Value, ".")
 
 	req := httptest.NewRequest(http.MethodGet, "/", nil)
-	req.AddCookie(&http.Cookie{Name: userCookie, Value: payload + "." + signature})
+	req.Header.Add("Cookie", userCookie+"="+payload+"."+signature)
 	if _, ok := m.UserID(req); ok {
 		t.Fatal("expected a cookie with a mismatched signature to be rejected")
 	}
 
 	for _, value := range []string{"", "garbage", "a.b", "!!!.???"} {
 		req := httptest.NewRequest(http.MethodGet, "/", nil)
-		req.AddCookie(&http.Cookie{Name: userCookie, Value: value})
+		req.Header.Add("Cookie", userCookie+"="+value)
 		if _, ok := m.UserID(req); ok {
 			t.Errorf("expected %q to be rejected", value)
 		}
@@ -142,7 +142,7 @@ func TestFlashCookieCannotBeUsedAsSession(t *testing.T) {
 	m.SetFlash(rec, httptest.NewRequest(http.MethodPost, "/", nil), "1")
 
 	req := httptest.NewRequest(http.MethodGet, "/", nil)
-	req.AddCookie(&http.Cookie{Name: userCookie, Value: cookies(rec)[0].Value})
+	req.Header.Add("Cookie", userCookie+"="+cookies(rec)[0].Value)
 	if _, ok := m.UserID(req); ok {
 		t.Fatal("expected a flash cookie to be rejected as a session")
 	}
