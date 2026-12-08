@@ -30,11 +30,27 @@ Real environment variables always take precedence over `.env`, and `.env` is nev
 
 The server refuses to start if a value is invalid, or if `GIN_MODE=release` is used without a strong `SECRET_KEY`.
 
+## Database
+
+The backend uses SQLite through the pure Go driver [`modernc.org/sqlite`](https://pkg.go.dev/modernc.org/sqlite), so no C compiler (CGO) is needed.
+On startup the database file at `DATABASE_PATH` is created if it does not exist, and the schema
+(`internal/database/schema.sql`) is applied. The schema only creates missing tables and never deletes data.
+The `pages` table matches the legacy one, so a legacy `whoknows.db` can be used as-is.
+
+To fill a fresh database with a few sample pages for local development:
+
+```bash
+go run ./cmd/seed
+```
+
 ## Endpoints
 
 | Method | Path | Description |
 |---|---|---|
+| GET | `/` | Search page. `?q=` and `?language=` (default `en`) render results on the server |
+| GET | `/api/search` | Search as JSON: `{"data": [...]}`. `q` is required (422 if missing), `language` defaults to `en` |
 | GET | `/health` | Returns `{"status":"ok"}` when the server is running |
+| GET | `/static/*` | CSS and images, embedded in the binary |
 
 ## Tests and linting
 
