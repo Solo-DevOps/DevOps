@@ -1,4 +1,4 @@
-# ¿Who Knows? [![Backend CI](https://github.com/Solo-DevOps/DevOps/actions/workflows/backend-ci.yml/badge.svg)](https://github.com/Solo-DevOps/DevOps/actions/workflows/backend-ci.yml/badge.svg?branch=main)
+# ¿Who Knows? [![Backend CI](https://github.com/Solo-DevOps/DevOps/actions/workflows/backend-ci.yml/badge.svg?branch=main)](https://github.com/Solo-DevOps/DevOps/actions/workflows/backend-ci.yml)
 
 Solo DevOps project for the EK DAT DevOps course (autumn 2026).
 
