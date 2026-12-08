@@ -111,6 +111,12 @@ jobs:
       - name: Seed program works
         run: docker exec backend /app/seed
 
+      # The same collection the Postman monitor runs every hour against the
+      # deployed server, so a change that would break the monitor fails here first.
+      - name: Postman monitor collection passes
+        working-directory: monitoring/postman
+        run: npx --yes newman@6 run whoknows_monitor.postman_collection.json --env-var BASE_URL=http://localhost:8080
+
       - name: Logs
         if: always()
         run: docker logs backend || true

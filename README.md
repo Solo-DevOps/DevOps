@@ -13,6 +13,7 @@ The project starts from the legacy `¿Who Knows?` search engine (Python 2.7 / Fl
 | `.github/workflows/` | CI pipelines (GitHub Actions) |
 | `docs/` | Project documentation, including the backlog overview |
 | `infra/` | Infrastructure: the Azure VM and deployment scripts |
+| `monitoring/` | The Postman monitor collection |
 | `scripts/` | Helper scripts (e.g. creating the backlog issues) |
 | `.github/workflows/` | GitHub Actions workflows |
 
@@ -27,4 +28,5 @@ The project starts from the legacy `¿Who Knows?` search engine (Python 2.7 / Fl
 | [OpenAPI specification](backend/docs/swagger.yaml) | Generated from the Go code with swag |
 | [Deployment](infra/deploy/README.md) | How the backend runs on the VM and how to deploy a new version |
 | [Azure VM](infra/azure/README.md) | How the VM is created, connected to and torn down |
+| [Monitoring](monitoring/README.md) | The Postman monitor: what it checks and how it is set up |
 | [Backlog](docs/backlog.md) | Overview of the planned issues |
