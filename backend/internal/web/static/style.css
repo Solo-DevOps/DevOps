@@ -88,3 +88,10 @@ button:active {
     clip: rect(0 0 0 0);
     white-space: nowrap;
 }
+
+/* About page */
+img.team-photo {
+    height: 50vh;
+    max-width: 100%;
+    object-fit: contain;
+}
