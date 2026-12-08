@@ -35,8 +35,13 @@ func (f *fakeSearcher) Search(_ context.Context, query, language string) ([]page
 
 func newTestRouter(t *testing.T, searcher Searcher) *gin.Engine {
 	t.Helper()
+	return newTestRouterWithDeps(t, Deps{Searcher: searcher, Users: &fakeUsers{}})
+}
+
+func newTestRouterWithDeps(t *testing.T, deps Deps) *gin.Engine {
+	t.Helper()
 	gin.SetMode(gin.TestMode)
-	router, err := NewRouter(searcher)
+	router, err := NewRouter(deps)
 	if err != nil {
 		t.Fatalf("NewRouter returned an error: %v", err)
 	}

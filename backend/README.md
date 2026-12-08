@@ -50,6 +50,8 @@ go run ./cmd/seed
 | GET | `/` | Search page. `?q=` and `?language=` (default `en`) render results on the server |
 | GET | `/api/search` | Search as JSON: `{"data": [...]}`. `q` is required (422 if missing), `language` defaults to `en` |
 | GET | `/about` | About page |
+| GET | `/register` | Sign up page. The form posts to `/api/register` |
+| POST | `/api/register` | Create a user (form fields `username`, `email`, `password`, `password2`). 200 on success, 422 if a required field is missing, 400 if a field is invalid, 409 if the username or email is taken |
 | GET | `/health` | Returns `{"status":"ok"}` when the server is running |
 | GET | `/static/*` | CSS and images, embedded in the binary |
 

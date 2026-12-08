@@ -1,0 +1,18 @@
+{{define "body"}}
+<h2>Sign Up</h2>
+<div class="error" id="form-error" role="alert" hidden></div>
+<form action="/api/register" method="post" data-json-form data-success-redirect="/login">
+  <dl>
+    <dt><label for="username">Username:</label></dt>
+    <dd><input type="text" id="username" name="username" size="30" autocomplete="username" required></dd>
+    <dt><label for="email">E-Mail:</label></dt>
+    <dd><input type="email" id="email" name="email" size="30" autocomplete="email" required></dd>
+    <dt><label for="password">Password:</label></dt>
+    <dd><input type="password" id="password" name="password" size="30" autocomplete="new-password" required></dd>
+    <dt><label for="password2">Password <small>(repeat)</small>:</label></dt>
+    <dd><input type="password" id="password2" name="password2" size="30" autocomplete="new-password" required></dd>
+  </dl>
+  <div class="actions"><input type="submit" value="Sign Up"></div>
+</form>
+<script src="/static/forms.js" defer></script>
+{{end}}

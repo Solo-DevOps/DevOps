@@ -12,6 +12,7 @@ import (
 // handlers holds the dependencies of the route handlers.
 type handlers struct {
 	searcher Searcher
+	users    UserCreator
 }
 
 // SearchResponse is the body of GET /api/search.
