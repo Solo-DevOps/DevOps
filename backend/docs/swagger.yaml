@@ -84,6 +84,57 @@ paths:
           schema:
             type: string
       summary: Serve About Page
+  /api/login:
+    post:
+      consumes:
+      - application/x-www-form-urlencoded
+      operationId: login_api_login_post
+      parameters:
+      - description: Username
+        in: formData
+        name: username
+        required: true
+        type: string
+      - description: Password
+        in: formData
+        name: password
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Successful Response
+          schema:
+            $ref: '#/definitions/server.AuthResponse'
+        "401":
+          description: Invalid username or password
+          schema:
+            $ref: '#/definitions/server.AuthResponse'
+        "422":
+          description: Missing required form fields
+          schema:
+            $ref: '#/definitions/server.HTTPValidationError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/server.AuthResponse'
+      summary: Login
+      tags:
+      - auth
+  /api/logout:
+    get:
+      operationId: logout_api_logout_get
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Successful Response
+          schema:
+            $ref: '#/definitions/server.AuthResponse'
+      summary: Logout
+      tags:
+      - auth
   /api/register:
     post:
       consumes:
@@ -183,6 +234,21 @@ paths:
       summary: Health check
       tags:
       - health
+  /login:
+    get:
+      operationId: serve_login_page_login_get
+      produces:
+      - text/html
+      responses:
+        "200":
+          description: Successful Response
+          schema:
+            type: string
+        "303":
+          description: Redirect to root page when already logged in
+          schema:
+            type: string
+      summary: Serve Login Page
   /register:
     get:
       operationId: serve_register_page_register_get

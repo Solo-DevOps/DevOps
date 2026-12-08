@@ -55,6 +55,12 @@ func (h handlers) registerPage(c *gin.Context) {
 }
 
 // loginPage renders the login page (GET /login).
+// @Summary Serve Login Page
+// @ID serve_login_page_login_get
+// @Produce html
+// @Success 200 {string} string "Successful Response"
+// @Success 303 {string} string "Redirect to root page when already logged in"
+// @Router /login [get]
 func (h handlers) loginPage(c *gin.Context) {
 	if _, loggedIn := currentUser(c); loggedIn {
 		c.Redirect(http.StatusSeeOther, "/")
@@ -121,6 +127,19 @@ func (h handlers) apiRegister(c *gin.Context) {
 //   - 200: the user is logged in and gets a session cookie
 //   - 422: a required field is missing (HTTPValidationError)
 //   - 401: the username or password is wrong
+//
+// @Summary Login
+// @ID login_api_login_post
+// @Tags auth
+// @Accept x-www-form-urlencoded
+// @Produce json
+// @Param username formData string true "Username"
+// @Param password formData string true "Password"
+// @Success 200 {object} AuthResponse       "Successful Response"
+// @Failure 401 {object} AuthResponse       "Invalid username or password"
+// @Failure 422 {object} HTTPValidationError "Missing required form fields"
+// @Failure 500 {object} AuthResponse       "Internal Server Error"
+// @Router /api/login [post]
 func (h handlers) apiLogin(c *gin.Context) {
 	if missing := missingFormFields(c, "username", "password"); len(missing) > 0 {
 		c.JSON(http.StatusUnprocessableEntity, HTTPValidationError{Detail: missing})
@@ -143,6 +162,12 @@ func (h handlers) apiLogin(c *gin.Context) {
 
 // apiLogout handles GET /api/logout. It always succeeds, also when nobody
 // was logged in.
+// @Summary Logout
+// @ID logout_api_logout_get
+// @Tags auth
+// @Produce json
+// @Success 200 {object} AuthResponse "Successful Response"
+// @Router /api/logout [get]
 func (h handlers) apiLogout(c *gin.Context) {
 	h.sessions.Logout(c.Writer, c.Request)
 	h.sessions.SetFlash(c.Writer, c.Request, "You were logged out")
