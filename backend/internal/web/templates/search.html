@@ -1,0 +1,15 @@
+{{define "body"}}
+<form method="get" action="/" role="search">
+  <label for="search-input" class="visually-hidden">Search</label>
+  <input id="search-input" name="q" type="search" placeholder="Search..." value="{{.Query}}" autofocus>
+  <button id="search-button" type="submit">Search</button>
+</form>
+
+<div id="results">
+  {{range .Results}}
+  <div>
+    <h2><a class="search-result-title" href="{{.URL}}">{{.Title}}</a></h2>
+  </div>
+  {{end}}
+</div>
+{{end}}

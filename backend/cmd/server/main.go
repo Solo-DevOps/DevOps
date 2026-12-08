@@ -2,12 +2,15 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"log"
 
 	"github.com/gin-gonic/gin"
 
 	"github.com/Solo-DevOps/DevOps/backend/internal/config"
+	"github.com/Solo-DevOps/DevOps/backend/internal/database"
+	"github.com/Solo-DevOps/DevOps/backend/internal/pages"
 	"github.com/Solo-DevOps/DevOps/backend/internal/server"
 )
 
@@ -27,7 +30,13 @@ func main() {
 
 	gin.SetMode(cfg.GinMode)
 
-	router, err := server.NewRouter()
+	db, err := database.Open(context.Background(), cfg.DatabasePath)
+	if err != nil {
+		log.Fatalf("could not open database: %v", err)
+	}
+	defer func() { _ = db.Close() }()
+
+	router, err := server.NewRouter(pages.NewStore(db))
 	if err != nil {
 		log.Fatalf("could not create router: %v", err)
 	}
