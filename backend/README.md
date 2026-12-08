@@ -15,6 +15,44 @@ go mod tidy          # download dependencies and update go.sum
 go run ./cmd/server  # starts the server on http://localhost:8080
 ```
 
+## Docker
+
+Build the image from the `backend` folder:
+
+```bash
+docker build -t whoknows-backend .
+```
+
+Run it with a secret key and a named volume for the database:
+
+```bash
+docker run -d --name whoknows -p 8080:8080 \
+  -e SECRET_KEY="$(openssl rand -hex 32)" \
+  -v whoknows-data:/data \
+  whoknows-backend
+```
+
+On Windows PowerShell, generate the key first, for example with
+`$key = -join ((1..32) | ForEach-Object { '{0:x2}' -f (Get-Random -Max 256) })`, and pass `-e SECRET_KEY=$key`.
+
+- The image runs in `GIN_MODE=release`, so it **refuses to start without a `SECRET_KEY`** of at least 32 characters.
+  Set it with `-e` or `--env-file`. Never bake it into the image.
+- The database is stored in `/data/whoknows.db`. Without a volume it disappears when the container is removed.
+- Fill an empty database with the sample pages: `docker exec whoknows /app/seed`
+- Any setting from [Configuration](#configuration) can be changed with `-e`, for example `-e PORT=9000 -p 9000:9000`.
+
+How the image is built:
+
+- **Multi-stage build.** Go compiles the binaries in a `golang` image, and only the binaries are copied into
+  the final image (`gcr.io/distroless/static-debian12:nonroot`). The final image has no shell, package manager or
+  source code, only CA certificates for the HTTPS calls to the weather API.
+- **Non-root.** The server runs as the `nonroot` user (uid 65532).
+- **No database or secrets.** `.dockerignore` keeps `.env` and database files out of the build, so the image
+  can be published to a public registry.
+
+The `Docker image` job in CI builds the image on every pull request and checks that it starts, answers `/health`,
+runs as non-root, refuses to start without `SECRET_KEY` and contains no database or `.env` file.
+
 ## Configuration
 
 The backend is configured with environment variables. For local development, copy
